@@ -227,7 +227,7 @@ function itemH(l,M,kind){const c=catOf(l.cat),cd=cardOf(l.cartao);const n=kind==
 const sub=[cd.nome];if(kind==='r')sub.push('todo mês');else if((l.parcelas||1)>1)sub.push((n||l.parcelaIni)+'/'+l.parcelas);
 const ot=outros(l);if(ot>0){const ks=Object.keys(l.div);sub.push(ot>=l.valor?'de '+(pessoa(ks[0])?.nome||'?'):'dividido')}
 return`<button class="item" data-act="edit" data-k="${kind}" data-id="${l.id}"><span class="ic" style="background:${c.cor}33">${c.ic}</span><span class="it"><b>${esc(l.desc)}</b><small>${esc(sub.join(' · '))}</small></span><span class="iv">${brl(minha(l))}${ot>0?`<small>de ${brl(l.valor)}</small>`:''}</span></button>`}
-const mrow=(cls='')=>`<div class="mrow ${cls}"><button data-act="mes" data-d="-1" aria-label="Mês anterior">‹</button><span>Fatura de ${longM(M)}</span><button data-act="mes" data-d="1" aria-label="Próximo mês">›</button></div>`;
+const mrow=(cls='')=>`<div class="mrow ${cls}"><button data-act="mes" data-d="-1" aria-label="Mês anterior">‹</button><span>${+main().antes===0?'Mês de':'Fatura de'} ${longM(M)}</span><button data-act="mes" data-d="1" aria-label="Próximo mês">›</button></div>`;
 
 function vInicio(){const c=main(),r=resumo(M),rd=renda(M),sobra=r2(rd-r.meu),st=status(M,r,rd),g=G[st.k];
 const ult=[...D.lanc.map(l=>[l,'l']),...D.rec.map(x=>[x,'r'])].sort((a,b)=>(b[0].criado||0)-(a[0].criado||0)).slice(0,8);
@@ -240,8 +240,8 @@ ${bk?`<button class="banner" data-act="backup">💾<span><b>Hora do backup!</b> 
 <section class="hero" style="background:${g[0]}">${DECO}${mrow()}
 <div class="hlbl">Posso gastar</div><div class="hval">${brl(sobra)}</div>
 <div class="selo">${g[2]} ${st.txt||g[1]}</div>
-${st.dia!=null?`<div class="hsub">Dá ${brl(st.dia)} por dia até o fechamento</div>`:''}
-<div class="hfoot">${esc(c.nome)}: fecha ${dm(fechaDate(c,M))} · vence ${dm(vencDate(c,M))}</div></section>
+${st.dia!=null?`<div class="hsub">Dá ${brl(st.dia)} por dia até ${+main().antes===0?'o fim do mês':'o fechamento'}</div>`:''}
+${+c.antes===0?'':`<div class="hfoot">${esc(c.nome)}: fecha ${dm(fechaDate(c,M))} · vence ${dm(vencDate(c,M))}</div>`}</section>
 <div class="grid2"><button class="blk" data-act="renda"><small>Ganhos 💰</small><b>${brl(rd)}</b><i>toque para mudar</i></button>
 <button class="blk" data-act="tab" data-t="extrato"><small>Meus gastos 🧾</small><b>${brl(r.meu)}</b><i>fixos ${brl(r.fixo)}</i></button></div>
 <h2>Últimos gastinhos</h2><div class="card">${ult.length?ult.map(([x,k])=>itemH(x,M,k)).join(''):`<div class="empty">Nada anotado ainda.<br>Toque no <b>+</b> para começar 🌸</div>`}</div>`}
