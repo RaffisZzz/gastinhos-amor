@@ -276,7 +276,7 @@ return`<div class="top">${MASCOT}<div><h1>Ajustes</h1><p>Deixa tudo do seu jeiti
 <h2>Cartões</h2><div class="set">${cards().map(c=>r(`<span style="color:${c.cor};font-size:26px">●</span>`,esc(c.nome),`vence dia ${c.venc} · fecha ${c.antes} dias antes`,'cartao',`data-id="${c.id}"`)).join('')}${r('➕','Adicionar cartão','','cartao','data-id=""')}</div>
 <h2>Pessoas</h2><div class="set">${D.cfg.pessoas.map(p=>r('💞',esc(p.nome),'toque para remover','rmPessoa',`data-id="${p.id}"`)).join('')}${r('➕','Adicionar pessoa','','addPessoa')}</div>
 <h2>Categorias</h2><div class="set" style="padding:12px"><div class="chips">${D.cfg.cats.map(c=>`<button class="chip" data-act="rmCat" data-n="${esc(c.nome)}">${c.ic} ${esc(c.nome)}</button>`).join('')}<button class="chip on" data-act="addCat">+ nova</button></div><p class="hint" style="margin:10px 2px 0">Toque numa categoria para remover.</p></div>
-<h2>Seus dados</h2><div class="set">${r('💾','Salvar backup','Último: '+(D.cfg.ultBackup?new Date(D.cfg.ultBackup).toLocaleDateString('pt-BR'):'nunca'),'backup')}${r('📥','Importar backup','Abre um arquivo .json salvo antes','importar')}${r('🔒','Armazenamento',persist===true?'Protegido no aparelho ✅':'Salvo no aparelho. Use sempre pelo ícone da tela de início','nada')}</div>
+<h2>Seus dados</h2><div class="set">${r('💾','Salvar backup','Último: '+(D.cfg.ultBackup?new Date(D.cfg.ultBackup).toLocaleDateString('pt-BR'):'nunca'),'backup')}${r('📋','Colar dados','Cole o texto de dados que te mandaram','colarDados')}${r('📥','Importar backup','Abre um arquivo .json salvo antes','importar')}${r('🔒','Armazenamento',persist===true?'Protegido no aparelho ✅':'Salvo no aparelho. Use sempre pelo ícone da tela de início','nada')}</div>
 <p class="hint">Seus dados ficam só neste iPhone, ninguém mais vê. Faça backup de vez em quando 💕</p>`}
 
 function render(){const v={inicio:vInicio,extrato:vExtrato,pessoas:vPessoas,ajustes:vAjustes}[tab]();$('#view').innerHTML=v;
@@ -354,6 +354,8 @@ async function exportar(){const name='gastinhos-backup-'+isoD(new Date())+'.json
 const ok=()=>{D.cfg.ultBackup=Date.now();save();render();toast('Backup salvo 💾')};
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return ok()}}catch(e){if(e.name==='AbortError')return}
 try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();ok()}catch(e){toast('Não deu para salvar aqui')}}
+async function importarTexto(t){try{const j=JSON.parse(t.trim());if(!j.lanc||!j.cfg)throw 0;
+if(await ask(`Trocar os dados atuais pelos recebidos? (${j.lanc.length} gastos, ${(j.rec||[]).length} fixos)`,'Trocar','📥')){D=j;D.rec??=[];D.pag??=[];D.cfg.renda??={};M=faturaDe(main(),hoje());save();render();toast('Importado ✨')}}catch(x){toast('Dados inválidos 😢')}}
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.lanc||!j.cfg)throw 0;
 if(await ask(`Trocar os dados atuais pelos do arquivo? (${j.lanc.length} gastos, ${(j.rec||[]).length} fixos)`,'Trocar','📥')){D=j;D.rec??=[];D.pag??=[];D.cfg.renda??={};M=faturaDe(main(),hoje());save();render();toast('Importado ✨')}}catch(x){toast('Arquivo inválido 😢')}};
 
@@ -384,7 +386,7 @@ addPessoa:async()=>{const v=await ask('Nome da pessoa','Adicionar','💞','');if
 rmPessoa:async d=>{const p=pessoa(d.id);if(await ask(`Remover ${p.nome}? Os gastos divididos com essa pessoa voltam a ser só seus.`,'Remover','🥺')){[...D.lanc,...D.rec].forEach(l=>{if(l.div)delete l.div[d.id]});D.cfg.pessoas=D.cfg.pessoas.filter(x=>x.id!==d.id);save();render()}},
 addCat:async()=>{const v=await ask('Nome da categoria (pode começar com um emoji, ex.: 🐶 Pet)','Criar','🏷️','');if(!v||!v.trim())return;const m=v.trim().match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);const ic=m?m[1]:'🌸',nome=(m?m[2]:v).trim();if(!nome||D.cfg.cats.some(c=>c.nome===nome))return;D.cfg.cats.push({nome,ic,cor:CORES[D.cfg.cats.length%CORES.length]+''});save();render()},
 rmCat:async d=>{if(await ask(`Remover a categoria ${d.n}? Os gastos dela vão para Outros.`,'Remover','🏷️')){[...D.lanc,...D.rec].forEach(l=>{if(l.cat===d.n)l.cat='Outros'});D.cfg.cats=D.cfg.cats.filter(c=>c.nome!==d.n);if(!D.cfg.cats.some(c=>c.nome==='Outros'))D.cfg.cats.push({nome:'Outros',ic:'✨',cor:'#d0a9bd'});save();render()}},
-backup:()=>exportar(),importar:()=>$('#imp').click(),nada:()=>{}
+backup:()=>exportar(),colarDados:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!t||!t.trim().startsWith('{'))return toast('Copie o texto dos dados primeiro 📋');await importarTexto(t)},importar:()=>$('#imp').click(),nada:()=>{}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();f(el.dataset,el)}});
 document.addEventListener('input',e=>{if(!F)return;const t=e.target;
