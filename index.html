@@ -235,8 +235,6 @@ const sa=!(navigator.standalone||matchMedia('(display-mode: standalone)').matche
 const bk=D.lanc.length+D.rec.length>0&&(!D.cfg.ultBackup||Date.now()-D.cfg.ultBackup>7*864e5);
 const oi=D.cfg.nome?`Oi, ${esc(D.cfg.nome)}!`:'Oii!';
 return`<div class="top">${MASCOT}<div><h1>${oi}</h1><p>${['Bora cuidar do dinheirinho 💕','Você tá indo bem ✨','Cada gastinho anotado conta 🌷'][new Date().getDate()%3]}</p></div></div>
-${sa&&!window.SEED_DATA?`<div class="banner">📲<span><b>Instale o app:</b> toque em Compartilhar e depois em “Adicionar à Tela de Início”. Use sempre pelo ícone.</span></div>`:''}
-${bk?`<button class="banner" data-act="backup">💾<span><b>Hora do backup!</b> Toque aqui para salvar uma cópia no Arquivos.</span></button>`:''}
 <section class="hero" style="background:${g[0]}">${DECO}${mrow()}
 <div class="hlbl">Posso gastar</div><div class="hval">${brl(sobra)}</div>
 <div class="selo">${g[2]} ${st.txt||g[1]}</div>
@@ -277,7 +275,7 @@ return`<div class="top">${MASCOT}<div><h1>Ajustes</h1><p>Deixa tudo do seu jeiti
 <h2>Pessoas</h2><div class="set">${D.cfg.pessoas.map(p=>r('💞',esc(p.nome),'toque para remover','rmPessoa',`data-id="${p.id}"`)).join('')}${r('➕','Adicionar pessoa','','addPessoa')}</div>
 <h2>Categorias</h2><div class="set" style="padding:12px"><div class="chips">${D.cfg.cats.map(c=>`<button class="chip" data-act="rmCat" data-n="${esc(c.nome)}">${c.ic} ${esc(c.nome)}</button>`).join('')}<button class="chip on" data-act="addCat">+ nova</button></div><p class="hint" style="margin:10px 2px 0">Toque numa categoria para remover.</p></div>
 <h2>Seus dados</h2><div class="set">${r('💾','Salvar backup','Último: '+(D.cfg.ultBackup?new Date(D.cfg.ultBackup).toLocaleDateString('pt-BR'):'nunca'),'backup')}${r('📋','Colar dados','Cole o texto de dados que te mandaram','colarDados')}${r('📥','Importar backup','Abre um arquivo .json salvo antes','importar')}${r('🔒','Armazenamento',persist===true?'Protegido no aparelho ✅':'Salvo no aparelho. Use sempre pelo ícone da tela de início','nada')}</div>
-<p class="hint">Seus dados ficam só neste iPhone, ninguém mais vê. Faça backup de vez em quando 💕</p>`}
+<p class="hint">Seus dados ficam só neste iPhone, ninguém mais vê. Use sempre pelo ícone da tela de início. O backup só é necessário se for apagar o app ou trocar de celular 💕</p>`}
 
 function render(){const v={inicio:vInicio,extrato:vExtrato,pessoas:vPessoas,ajustes:vAjustes}[tab]();$('#view').innerHTML=v;
 document.querySelectorAll('#nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
