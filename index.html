@@ -224,7 +224,7 @@ const MASCOT=`<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><path
 const DECO=`<svg class="deco" viewBox="0 0 400 260" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><g fill="#fff"><path d="M330 40c0 0-14-9-14-17 0-6 6-8 9.5-5.8 2.300 1.4 4.500 4.300 4.500 4.300s2.200-2.900 4.500-4.300c3.500-2.200 9.500-.2 9.500 5.800 0 8-14 17-14 17z" opacity=".7"/><path d="M372 92c0 0-9-6-9-11 0-4 4-5 6-3.700 1.500.9 3 2.700 3 2.700s1.500-1.800 3-2.700c2-1.300 6-.3 6 3.700 0 5-9 11-9 11z" opacity=".5"/><path d="M290 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".8"/><path d="M360 150l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".7"/><circle cx="250" cy="70" r="3" opacity=".6"/><circle cx="385" cy="200" r="4" opacity=".4"/></g><circle cx="380" cy="250" r="90" fill="#fff" opacity=".12"/></svg>`;
 
 function itemH(l,M,kind){const c=catOf(l.cat),cd=cardOf(l.cartao);const n=kind==='r'?0:parcelaNo(l,M);
-const sub=[cd.nome];if(kind==='r')sub.push('todo mês');else if((l.parcelas||1)>1)sub.push((n||l.parcelaIni)+'/'+l.parcelas);
+const sub=[cd.nome];if(l.auto)sub.push('⚡ automático');if(kind==='r')sub.push('todo mês');else if((l.parcelas||1)>1)sub.push((n||l.parcelaIni)+'/'+l.parcelas);
 const ot=outros(l);if(ot>0){const ks=Object.keys(l.div);sub.push(ot>=l.valor?'de '+(pessoa(ks[0])?.nome||'?'):'dividido')}
 return`<button class="item" data-act="edit" data-k="${kind}" data-id="${l.id}"><span class="ic" style="background:${c.cor}33">${c.ic}</span><span class="it"><b>${esc(l.desc)}</b><small>${esc(sub.join(' · '))}</small></span><span class="iv">${brl(minha(l))}${ot>0?`<small>de ${brl(l.valor)}</small>`:''}</span></button>`}
 const mrow=(cls='')=>`<div class="mrow ${cls}"><button data-act="mes" data-d="-1" aria-label="Mês anterior">‹</button><span>${+main().antes===0?'Mês de':'Fatura de'} ${longM(M)}</span><button data-act="mes" data-d="1" aria-label="Próximo mês">›</button></div>`;
@@ -274,6 +274,7 @@ return`<div class="top">${MASCOT}<div><h1>Ajustes</h1><p>Deixa tudo do seu jeiti
 <h2>Cartões</h2><div class="set">${cards().map(c=>r(`<span style="color:${c.cor};font-size:26px">●</span>`,esc(c.nome),`vence dia ${c.venc} · fecha ${c.antes} dias antes`,'cartao',`data-id="${c.id}"`)).join('')}${r('➕','Adicionar cartão','','cartao','data-id=""')}</div>
 <h2>Pessoas</h2><div class="set">${D.cfg.pessoas.map(p=>r('💞',esc(p.nome),'toque para remover','rmPessoa',`data-id="${p.id}"`)).join('')}${r('➕','Adicionar pessoa','','addPessoa')}</div>
 <h2>Categorias</h2><div class="set" style="padding:12px"><div class="chips">${D.cfg.cats.map(c=>`<button class="chip" data-act="rmCat" data-n="${esc(c.nome)}">${c.ic} ${esc(c.nome)}</button>`).join('')}<button class="chip on" data-act="addCat">+ nova</button></div><p class="hint" style="margin:10px 2px 0">Toque numa categoria para remover.</p></div>
+<h2>Compras automáticas</h2><div class="set">${r('⚡','Endereço da planilha',D.cfg.autoUrl?'Ligado · '+(D.cfg.autoUlt?'última busca '+new Date(D.cfg.autoUlt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'ainda não buscou'):'Desligado · toque para colar o endereço','autoUrl')}${D.cfg.autoUrl?r('🔄','Buscar compras agora','Também busca sozinho sempre que abre o app','autoBuscar'):''}</div>
 <h2>Seus dados</h2><div class="set">${r('💾','Salvar backup','Último: '+(D.cfg.ultBackup?new Date(D.cfg.ultBackup).toLocaleDateString('pt-BR'):'nunca'),'backup')}${r('📋','Colar dados','Cole o texto de dados que te mandaram','colarDados')}${r('📥','Importar backup','Abre um arquivo .json salvo antes','importar')}${r('🔒','Armazenamento',persist===true?'Protegido no aparelho ✅':'Salvo no aparelho. Use sempre pelo ícone da tela de início','nada')}</div>
 <p class="hint">Seus dados ficam só neste iPhone, ninguém mais vê. Use sempre pelo ícone da tela de início. O backup só é necessário se for apagar o app ou trocar de celular 💕</p>`}
 
@@ -384,7 +385,8 @@ addPessoa:async()=>{const v=await ask('Nome da pessoa','Adicionar','💞','');if
 rmPessoa:async d=>{const p=pessoa(d.id);if(await ask(`Remover ${p.nome}? Os gastos divididos com essa pessoa voltam a ser só seus.`,'Remover','🥺')){[...D.lanc,...D.rec].forEach(l=>{if(l.div)delete l.div[d.id]});D.cfg.pessoas=D.cfg.pessoas.filter(x=>x.id!==d.id);save();render()}},
 addCat:async()=>{const v=await ask('Nome da categoria (pode começar com um emoji, ex.: 🐶 Pet)','Criar','🏷️','');if(!v||!v.trim())return;const m=v.trim().match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);const ic=m?m[1]:'🌸',nome=(m?m[2]:v).trim();if(!nome||D.cfg.cats.some(c=>c.nome===nome))return;D.cfg.cats.push({nome,ic,cor:CORES[D.cfg.cats.length%CORES.length]+''});save();render()},
 rmCat:async d=>{if(await ask(`Remover a categoria ${d.n}? Os gastos dela vão para Outros.`,'Remover','🏷️')){[...D.lanc,...D.rec].forEach(l=>{if(l.cat===d.n)l.cat='Outros'});D.cfg.cats=D.cfg.cats.filter(c=>c.nome!==d.n);if(!D.cfg.cats.some(c=>c.nome==='Outros'))D.cfg.cats.push({nome:'Outros',ic:'✨',cor:'#d0a9bd'});save();render()}},
-backup:()=>exportar(),colarDados:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!t||!t.trim().startsWith('{'))return toast('Copie o texto dos dados primeiro 📋');await importarTexto(t)},importar:()=>$('#imp').click(),nada:()=>{}
+backup:()=>exportar(),autoUrl:async()=>{const v=await ask('Cole o endereço do app da planilha (termina em /exec). Deixe vazio para desligar.','Salvar','⚡',D.cfg.autoUrl||'');if(v==null)return;const u=v.trim();if(u&&!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(u))return toast('Endereço inválido 😢');D.cfg.autoUrl=u;save();render();if(u)buscarAuto(true)},
+autoBuscar:()=>buscarAuto(true),colarDados:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!t||!t.trim().startsWith('{'))return toast('Copie o texto dos dados primeiro 📋');await importarTexto(t)},importar:()=>$('#imp').click(),nada:()=>{}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){e.preventDefault();f(el.dataset,el)}});
 document.addEventListener('input',e=>{if(!F)return;const t=e.target;
@@ -395,7 +397,20 @@ if(t.id==='fdt'&&t.value){F.data=t.value;$('#ffat').textContent='🗓️ '+fatPr
 /* atalhos: ?valor=12,90&desc=Padaria */
 try{const q=new URLSearchParams(location.search);if(q.get('valor')){const d=q.get('desc')||'';novo({valor:q.get('valor'),desc:d,cat:sugCat(d)||'Outros'});history.replaceState(null,'',location.pathname)}}catch(e){}
 
-render();
+async function buscarAuto(av){const u=D.cfg.autoUrl;if(!u||buscarAuto.on)return;buscarAuto.on=1;
+try{const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now());const rows=await r.json();if(!Array.isArray(rows))throw 0;
+D.cfg.autoIds??=[];const vistos=new Set(D.cfg.autoIds);let n=0;
+for(const x of rows){if(!x||!x.id||vistos.has(x.id))continue;vistos.add(x.id);D.cfg.autoIds.push(x.id);const v=num(x.valor);if(!(v>0))continue;
+const loja=String(x.loja||'Compra').trim();const hist=[...D.lanc].reverse().find(l=>l.desc.toLowerCase()===loja.toLowerCase()||l.compraOrig===loja);
+const desc=hist?hist.desc:loja.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).slice(0,40);
+const cn=String(x.cartao||'').toLowerCase();const cd=cards().find(c=>cn&&(cn.includes(c.nome.toLowerCase())||c.nome.toLowerCase().includes(cn)))||(cn.includes('nu')?cards().find(c=>/nu/i.test(c.nome)):null)||(hist?cardOf(hist.cartao):cards()[0]);
+const dt=x.quando?new Date(x.quando):new Date();const c=cardOf(cd.id);
+D.lanc.push({id:uid(),desc,cartao:c.id,valor:r2(v),mes:faturaDe(c,dt),parcelas:1,parcelaIni:1,cat:hist?hist.cat:(sugCat(desc)||'Outros'),div:{},compra:isoD(dt),criado:dt.getTime()||Date.now(),auto:true,compraOrig:loja});n++}
+D.cfg.autoIds=D.cfg.autoIds.slice(-800);D.cfg.autoUlt=Date.now();save();if(!F)render();
+if(n)toast(n===1?'1 compra nova chegou ⚡':n+' compras novas chegaram ⚡');else if(av)toast('Nada novo por enquanto 🌸')}
+catch(e){if(av)toast('Não consegui buscar 😢 confira o endereço')}finally{buscarAuto.on=0}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')buscarAuto()});
+render();buscarAuto();
 if(!D.cfg.nome&&!D.lanc.length&&!window.SEED_DATA)setTimeout(()=>A.nome(),400);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
