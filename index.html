@@ -154,6 +154,13 @@ background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(1
 <input type="file" id="imp" accept=".json,application/json" hidden>
 
 <script>
+window.__err=function(m){var v=document.getElementById('view');if(!v||v.dataset.ok)return;var raw='';try{raw=localStorage.getItem('gastinhos_v1')||''}catch(e){}
+v.innerHTML='<div style="padding:30px 6px;text-align:center"><div style="font-size:46px">🥺</div><h2 style="justify-content:center">Ops, o app travou</h2><p style="color:var(--mut);font-size:14px;word-break:break-word">'+String(m).replace(/</g,'&lt;')+'</p><p style="font-size:14px">Seus dados continuam salvos ('+raw.length+' caracteres). Tire um print desta tela.</p><button id="cpd" style="margin-top:10px;padding:14px 20px;border-radius:99px;background:#ff5fa2;color:#fff;font-weight:900">📋 Copiar meus dados</button></div>';
+document.getElementById('cpd').onclick=function(){navigator.clipboard.writeText(raw).then(function(){alert('Copiado! Cole numa nota para guardar.')},function(){alert('Não deu para copiar')})}};
+window.addEventListener('error',function(e){window.__err((e.message||'erro')+' @'+(e.lineno||'?'))});
+window.addEventListener('unhandledrejection',function(e){window.__err('promise: '+(e.reason&&e.reason.message||e.reason))});
+</script>
+<script>
 {
 const KEY='gastinhos_v1';
 const $=s=>document.querySelector(s);
@@ -412,7 +419,7 @@ D.cfg.autoIds=D.cfg.autoIds.slice(-800);D.cfg.autoUlt=Date.now();save();if(!F)re
 if(n)toast(n===1?'1 compra nova chegou ⚡':n+' compras novas chegaram ⚡');else if(av)toast('Nada novo por enquanto 🌸')}
 catch(e){if(av)toast('Não consegui buscar 😢 confira o endereço')}finally{buscarAuto.on=0}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')buscarAuto()});
-render();buscarAuto();
+render();$('#view').dataset.ok='1';try{localStorage.setItem(KEY+'_seg',localStorage.getItem(KEY))}catch(e){}buscarAuto();
 if(!D.cfg.nome&&!D.lanc.length&&!window.SEED_DATA)setTimeout(()=>A.nome(),400);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
